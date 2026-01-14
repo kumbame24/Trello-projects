@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Kanban System | Professional Flow Control</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <header>
+        <div class="logo-area">
+            <h1>E-commerce <span>Kanban System</span></h1>
+            <p class="subtitle">3-Hour Continuous Flow Lab</p>
+        </div>
+        <div class="metrics-bar">
+            <div class="metric-card">
+                <span class="metric-label">Throughput</span>
+                <span id="throughput-value" class="metric-value">0</span>
+                <span class="metric-unit">cards/hr</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Avg. Cycle Time</span>
+                <span id="cycle-time-value" class="metric-value">0</span>
+                <span class="metric-unit">mins</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Total WIP</span>
+                <span id="total-wip-value" class="metric-value">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="kanban-board">
+        <section class="column" id="backlog" data-limit="∞">
+            <div class="column-header">
+                <h2>Backlog</h2>
+                <span class="count-badge">0</span>
+            </div>
+            <div class="task-list scrollable" id="backlog-list"></div>
+        </section>
+
+        <section class="column" id="ready" data-limit="∞">
+            <div class="column-header">
+                <h2>Ready</h2>
+                <span class="count-badge">0</span>
+            </div>
+            <div class="task-list scrollable" id="ready-list"></div>
+        </section>
+
+        <section class="column" id="in-progress" data-limit="3">
+            <div class="column-header">
+                <h2>In Progress</h2>
+                <div class="wip-info">
+                    <span class="count-badge">0</span>
+                    <span class="limit">/ 3</span>
+                </div>
+            </div>
+            <div class="task-list scrollable" id="in-progress-list"></div>
+        </section>
+
+        <section class="column" id="testing" data-limit="2">
+            <div class="column-header">
+                <h2>Testing</h2>
+                <div class="wip-info">
+                    <span class="count-badge">0</span>
+                    <span class="limit">/ 2</span>
+                </div>
+            </div>
+            <div class="task-list scrollable" id="testing-list"></div>
+        </section>
+
+        <section class="column" id="done" data-limit="∞">
+            <div class="column-header">
+                <h2>Done</h2>
+                <span class="count-badge">0</span>
+            </div>
+            <div class="task-list scrollable" id="done-list"></div>
+        </section>
+    </main>
+
+    <div id="notification-toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

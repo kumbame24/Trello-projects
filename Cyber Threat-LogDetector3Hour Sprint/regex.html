@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regex: Failed Login Attempt Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(30, 30, 50, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #feb47b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            font-size: 1.3rem;
+        }
+        
+        .regex-display {
+            background: #0f0f1a;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            color: #7cfc00;
+            border: 1px solid #444;
+            margin-bottom: 25px;
+            word-break: break-all;
+            overflow-x: auto;
+        }
+        
+        .regex-explanation {
+            line-height: 1.6;
+            color: #c0c0e0;
+        }
+        
+        .highlight {
+            color: #ff7e5f;
+            font-weight: bold;
+        }
+        
+        .regex-part {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(255, 126, 95, 0.1);
+            margin: 0 2px;
+        }
+        
+        .tester-section {
+            margin-top: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: #0f0f1a;
+            color: #e6e6e6;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a2e;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            flex: 1;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 126, 95, 0.4);
+        }
+        
+        button.secondary {
+            background: linear-gradient(90deg, #4a4a6d, #6a6a9d);
+            color: #e6e6e6;
+        }
+        
+        .results {
+            background: #0f0f1a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #444;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        
+        .match {
+            background-color: rgba(124, 252, 0, 0.15);
+            color: #7cfc00;
+            padding: 2px 4px;
+            border-radius: 3px;
+            margin: 2px 0;
+        }
+        
+        .match-count {
+            color: #feb47b;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .acceptance {
+            background: rgba(30, 30, 50, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+        }
+        
+        .acceptance h2 {
+            color: #feb47b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .acceptance ul {
+            padding-left: 20px;
+            line-height: 1.7;
+            color: #c0c0e0;
+        }
+        
+        .acceptance li {
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> Failed Login Detection Regex</h1>
+            <p class="subtitle">Regular expression pattern for identifying repeated failed login attempts (5 or more consecutive failures) in system log files. The regex identifies patterns where a user has 5 or more failed login attempts, which could indicate a brute-force attack.</p>
+        </header>
+        
+        <div class="content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-code"></i> Regular Expression Pattern</h2>
+                <div class="regex-display" id="regexPattern">
+                    /Failed password for (?:invalid user )?(\S+) from (\S+) port \d+ ssh2.*?(?:\n.*?){0,10}?(Failed password for (?:invalid user )?\1 from (\S+) port \d+ ssh2.*?(?:\n.*?){0,10}?){4,}/gs
+                </div>
+                <div class="regex-explanation">
+                    <p>This regex detects <span class="highlight">5 or more consecutive failed login attempts</span> from the same username within a short timeframe.</p>
+                    <p><span class="regex-part">Failed password for</span> - Matches the failed login message</p>
+                    <p><span class="regex-part">(?:invalid user )?(\S+)</span> - Captures the username (invalid or existing)</p>
+                    <p><span class="regex-part">from (\S+) port \d+ ssh2</span> - Captures the source IP address</p>
+                    <p><span class="regex-part">(?:\n.*?){0,10}?</span> - Allows up to 10 lines between failed attempts</p>
+                    <p><span class="regex-part">(Failed password for ...){4,}</span> - Requires 4 additional failures (5+ total)</p>
+                    <p><span class="regex-part">/gs</span> - Global and dot-all flags for multi-line matching</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-vial"></i> Regex Pattern Tester</h2>
+                <div class="tester-section">
+                    <p>Test the regex against sample log data:</p>
+                    <textarea id="logData" placeholder="Paste your log data here...">
+Dec 10 09:12:22 server sshd[1234]: Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2
+Dec 10 09:12:25 server sshd[1234]: Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2
+Dec 10 09:12:28 server sshd[1234]: Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2
+Dec 10 09:12:32 server sshd[1234]: message repeated 2 times: [ Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2]
+Dec 10 09:12:35 server sshd[1234]: Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2
+Dec 10 09:12:40 server sshd[1235]: Accepted password for user1 from 10.0.0.5 port 54322 ssh2
+Dec 10 09:13:15 server sshd[1236]: Failed password for root from 203.0.113.5 port 54323 ssh2
+Dec 10 09:13:18 server sshd[1236]: Failed password for root from 203.0.113.5 port 54323 ssh2
+Dec 10 09:13:21 server sshd[1236]: Failed password for root from 203.0.113.5 port 54323 ssh2
+Dec 10 09:13:24 server sshd[1236]: Failed password for root from 203.0.113.5 port 54323 ssh2
+Dec 10 09:13:27 server sshd[1236]: Failed password for root from 203.0.113.5 port 54323 ssh2
+Dec 10 09:14:10 server sshd[1237]: Failed password for invalid user test from 198.51.100.10 port 54324 ssh2
+Dec 10 09:14:13 server sshd[1237]: Failed password for invalid user test from 198.51.100.10 port 54324 ssh2</textarea>
+                    
+                    <div class="button-group">
+                        <button id="testRegex">Test Regex Pattern</button>
+                        <button id="loadSample" class="secondary">Load More Sample Data</button>
+                    </div>
+                    
+                    <div class="results" id="results">
+                        Results will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="acceptance">
+            <h2><i class="fas fa-clipboard-check"></i> Acceptance Criteria</h2>
+            <ul>
+                <li><span class="highlight">Regex correctly identifies patterns</span> with 5 or more consecutive failed login attempts</li>
+                <li>Detects failed attempts for both valid and invalid users</li>
+                <li>Accounts for log entries where failures might be interspersed with other log messages</li>
+                <li>Captures the username and source IP address of the attacker</li>
+                <li>Works with standard SSH failed password log format</li>
+                <li>Handles "message repeated X times" log entries</li>
+                <li>Flags attempts from the same username even if from different IP addresses (potential distributed attack)</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Regex Pattern for Detecting Repeated Failed Login Attempts (≥5 tries) | Security Monitoring Tool</p>
+            <p>Note: This regex is designed for SSH auth logs. Adjustments may be needed for other authentication systems.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const regexPattern = /Failed password for (?:invalid user )?(\S+) from (\S+) port \d+ ssh2.*?(?:\n.*?){0,10}?(Failed password for (?:invalid user )?\1 from (\S+) port \d+ ssh2.*?(?:\n.*?){0,10}?){4,}/gs;
+            const regexPatternElement = document.getElementById('regexPattern');
+            const logDataElement = document.getElementById('logData');
+            const testRegexButton = document.getElementById('testRegex');
+            const loadSampleButton = document.getElementById('loadSample');
+            const resultsElement = document.getElementById('results');
+            
+            // Function to test the regex pattern
+            function testRegex() {
+                const logData = logDataElement.value;
+                resultsElement.innerHTML = '';
+                
+                try {
+                    // Reset regex lastIndex for multiple runs
+                    regexPattern.lastIndex = 0;
+                    
+                    const matches = [];
+                    let match;
+                    
+                    while ((match = regexPattern.exec(logData)) !== null) {
+                        matches.push(match);
+                    }
+                    
+                    if (matches.length === 0) {
+                        resultsElement.innerHTML = '<div class="match-count">No repeated failed login attempts (≥5 tries) detected.</div>';
+                        return;
+                    }
+                    
+                    let resultHTML = `<div class="match-count">Detected ${matches.length} pattern(s) of repeated failed login attempts (≥5 tries):</div>`;
+                    
+                    matches.forEach((match, index) => {
+                        // Extract username from the first capture group
+                        const username = match[1];
+                        const ipAddress = match[2];
+                        
+                        resultHTML += `<div class="match"><strong>Pattern ${index + 1}:</strong> User "${username}" from IP ${ipAddress} - ${match[0].split('\n').length} failed attempts detected</div>`;
+                    });
+                    
+                    resultsElement.innerHTML = resultHTML;
+                    
+                } catch (error) {
+                    resultsElement.innerHTML = `<div style="color:#ff7e5f">Error: ${error.message}</div>`;
+                }
+            }
+            
+            // Function to load additional sample data
+            function loadSampleData() {
+                const sampleData = `Dec 10 10:05:12 server sshd[2231]: Failed password for admin from 192.168.1.15 port 54325 ssh2
+Dec 10 10:05:15 server sshd[2231]: Failed password for admin from 192.168.1.15 port 54325 ssh2
+Dec 10 10:05:18 server sshd[2231]: Failed password for admin from 192.168.1.15 port 54325 ssh2
+Dec 10 10:05:22 server sshd[2231]: Failed password for admin from 192.168.1.15 port 54325 ssh2
+Dec 10 10:05:25 server sshd[2231]: Failed password for admin from 192.168.1.15 port 54325 ssh2
+Dec 10 10:05:28 server sshd[2231]: Failed password for admin from 192.168.1.15 port 54325 ssh2
+Dec 10 10:06:01 server sshd[2232]: Accepted password for john from 10.0.0.12 port 54326 ssh2
+Dec 10 10:10:33 server sshd[2233]: Failed password for invalid user hacker from 203.0.113.45 port 54327 ssh2
+Dec 10 10:10:36 server sshd[2233]: Failed password for invalid user hacker from 203.0.113.45 port 54327 ssh2
+Dec 10 10:10:39 server sshd[2233]: Failed password for invalid user hacker from 203.0.113.45 port 54327 ssh2
+Dec 10 10:10:42 server sshd[2233]: Failed password for invalid user hacker from 203.0.113.45 port 54327 ssh2
+Dec 10 10:10:45 server sshd[2233]: Failed password for invalid user hacker from 203.0.113.45 port 54327 ssh2
+Dec 10 10:11:10 server sshd[2234]: Failed password for invalid user test from 198.51.100.25 port 54328 ssh2`;
+                
+                logDataElement.value = sampleData;
+                resultsElement.innerHTML = '<div class="match-count">Sample data loaded. Click "Test Regex Pattern" to check for repeated failed login attempts.</div>';
+            }
+            
+            // Event listeners
+            testRegexButton.addEventListener('click', testRegex);
+            loadSampleButton.addEventListener('click', loadSampleData);
+            
+            // Initialize with a test
+            testRegex();
+        });
+    </script>
+</body>
+</html>

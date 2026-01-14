@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Address Parser from Log Lines</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 25px 30px;
+        }
+        
+        header h1 {
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+        
+        header p {
+            opacity: 0.85;
+            font-size: 16px;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .input-section, .output-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .section-title {
+            color: #1a237e;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e8eaf6;
+            font-size: 20px;
+        }
+        
+        .log-input {
+            width: 100%;
+            height: 250px;
+            padding: 15px;
+            border: 2px solid #c5cae9;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        .log-input:focus {
+            outline: none;
+            border-color: #3949ab;
+        }
+        
+        .sample-logs {
+            background-color: #f5f5f5;
+            border-left: 4px solid #3949ab;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .sample-logs h3 {
+            color: #3949ab;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .sample-logs ul {
+            padding-left: 20px;
+        }
+        
+        .sample-logs li {
+            margin-bottom: 5px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .parse-btn {
+            background-color: #3949ab;
+            color: white;
+            flex: 1;
+        }
+        
+        .parse-btn:hover {
+            background-color: #303f9f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sample-btn {
+            background-color: #e8eaf6;
+            color: #3949ab;
+            flex: 1;
+        }
+        
+        .sample-btn:hover {
+            background-color: #c5cae9;
+        }
+        
+        .clear-btn {
+            background-color: #f5f5f5;
+            color: #666;
+            flex: 1;
+        }
+        
+        .clear-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .output-area {
+            background-color: #f9f9f9;
+            border: 2px solid #e8eaf6;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 250px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-y: auto;
+        }
+        
+        .ip-list {
+            margin-top: 15px;
+            padding: 0;
+        }
+        
+        .ip-item {
+            background-color: #e8eaf6;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .ip-address {
+            font-weight: bold;
+            color: #1a237e;
+        }
+        
+        .ip-count {
+            background-color: #3949ab;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8eaf6;
+            border-radius: 8px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a237e;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .code-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f5f7fa;
+            border-radius: 8px;
+        }
+        
+        .code-section h3 {
+            color: #1a237e;
+            margin-bottom: 15px;
+        }
+        
+        pre {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .keyword {
+            color: #569cd6;
+        }
+        
+        .function {
+            color: #dcdcaa;
+        }
+        
+        .string {
+            color: #ce9178;
+        }
+        
+        .comment {
+            color: #6a9955;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .input-section, .output-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>IP Address Parser from Log Lines</h1>
+            <p>Extract valid IP addresses from log data using a Python parser</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">Input Log Data</h2>
+                
+                <div class="sample-logs">
+                    <h3>Sample log format (click "Load Sample Logs")</h3>
+                    <ul>
+                        <li>2023-10-05 08:30:45 [INFO] Request from 192.168.1.105</li>
+                        <li>2023-10-05 08:31:22 [ERROR] Connection failed to 10.0.0.42</li>
+                        <li>2023-10-05 08:32:15 [WARN] Invalid access from 203.0.113.195</li>
+                    </ul>
+                </div>
+                
+                <textarea id="logInput" class="log-input" placeholder="Paste your log data here... Each log entry should be on a new line."></textarea>
+                
+                <div class="button-group">
+                    <button id="parseBtn" class="parse-btn">Extract IP Addresses</button>
+                    <button id="sampleBtn" class="sample-btn">Load Sample Logs</button>
+                    <button id="clearBtn" class="clear-btn">Clear Input</button>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title">Extracted IP Addresses</h2>
+                <div id="outputArea" class="output-area">
+                    Extracted IP addresses will appear here...
+                </div>
+                
+                <div id="ipList" class="ip-list"></div>
+                
+                <div id="stats" class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalIPs">0</div>
+                        <div class="stat-label">IPs Found</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="uniqueIPs">0</div>
+                        <div class="stat-label">Unique IPs</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="logLines">0</div>
+                        <div class="stat-label">Log Lines</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="code-section">
+            <h3>Python Parser Code</h3>
+            <pre><code><span class="keyword">import</span> re
+
+<span class="keyword">def</span> <span class="function">extract_ips_from_logs</span>(log_lines):
+    <span class="string">"""Extract valid IP addresses from log lines.
+    
+    Args:
+        log_lines (str or list): Log data as string or list of lines
+        
+    Returns:
+        list: List of valid IP addresses found in logs
+    """</span>
+    
+    <span class="comment"># Convert to list if input is a string</span>
+    <span class="keyword">if</span> <span class="function">isinstance</span>(log_lines, str):
+        log_lines = log_lines.strip().split(<span class="string">'\n'</span>)
+    
+    <span class="comment"># Regex pattern for matching IP addresses (IPv4)</span>
+    ip_pattern = <span class="string">r'\b(?:\d{1,3}\.){3}\d{1,3}\b'</span>
+    
+    extracted_ips = []
+    
+    <span class="keyword">for</span> line <span class="keyword">in</span> log_lines:
+        <span class="keyword">if</span> line.strip():  <span class="comment"># Skip empty lines</span>
+            <span class="comment"># Find all IP addresses in the line</span>
+            ips_in_line = re.findall(ip_pattern, line)
+            
+            <span class="comment"># Validate each IP address</span>
+            <span class="keyword">for</span> ip <span class="keyword">in</span> ips_in_line:
+                <span class="keyword">if</span> <span class="function">is_valid_ip</span>(ip):
+                    extracted_ips.append(ip)
+    
+    <span class="keyword">return</span> extracted_ips
+
+<span class="keyword">def</span> <span class="function">is_valid_ip</span>(ip):
+    <span class="string">"""Validate if a string is a valid IPv4 address.
+    
+    Args:
+        ip (str): IP address to validate
+        
+    Returns:
+        bool: True if valid IPv4, False otherwise
+    """</span>
+    
+    <span class="comment"># Split by dot and check we have 4 parts</span>
+    parts = ip.split(<span class="string">'.'</span>)
+    <span class="keyword">if</span> <span class="function">len</span>(parts) != <span class="number">4</span>:
+        <span class="keyword">return</span> <span class="keyword">False</span>
+    
+    <span class="keyword">for</span> part <span class="keyword">in</span> parts:
+        <span class="comment"># Check if part is numeric and within range 0-255</span>
+        <span class="keyword">if</span> <span class="keyword">not</span> part.isdigit():
+            <span class="keyword">return</span> <span class="keyword">False</span>
+        
+        num = <span class="function">int</span>(part)
+        <span class="keyword">if</span> num &lt; <span class="number">0</span> <span class="keyword">or</span> num &gt; <span class="number">255</span>:
+            <span class="keyword">return</span> <span class="keyword">False</span>
+    
+    <span class="keyword">return</span> <span class="keyword">True</span>
+
+<span class="comment"># Example usage:</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    sample_logs = <span class="string">"""2023-10-05 08:30:45 [INFO] Request from 192.168.1.105
+2023-10-05 08:31:22 [ERROR] Connection failed to 10.0.0.42
+2023-10-05 08:32:15 [WARN] Invalid access from 203.0.113.195
+2023-10-05 08:33:01 [INFO] User logged in from 8.8.8.8"""</span>
+    
+    ips = <span class="function">extract_ips_from_logs</span>(sample_logs)
+    <span class="function">print</span>(<span class="string">"Extracted IPs:"</span>, ips)</code></pre>
+        </div>
+        
+        <div class="footer">
+            <p>IP Address Parser | Validates and extracts IPv4 addresses from log data</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample log data
+        const sampleLogs = `2023-10-05 08:30:45 [INFO] Request from 192.168.1.105
+2023-10-05 08:31:22 [ERROR] Connection failed to 10.0.0.42
+2023-10-05 08:32:15 [WARN] Invalid access from 203.0.113.195
+2023-10-05 08:33:01 [INFO] User logged in from 8.8.8.8
+2023-10-05 08:34:12 [DEBUG] Connection to 172.16.254.1 established
+2023-10-05 08:35:47 [ERROR] Timeout from 192.168.0.1:8080
+2023-10-05 08:36:22 [INFO] Packet received from 10.10.10.10
+2023-10-05 08:37:59 [WARN] Multiple requests from 198.51.100.0
+2023-10-05 08:38:31 [INFO] Server 255.255.255.0 responded
+2023-10-05 08:39:15 [ERROR] Invalid request from 999.999.999.999 (not a valid IP)
+2023-10-05 08:40:02 [DEBUG] Ping to 1.1.1.1 successful
+2023-10-05 08:41:18 [INFO] Webhook from 192.168.1.1:3000`;
+
+        // DOM elements
+        const logInput = document.getElementById('logInput');
+        const outputArea = document.getElementById('outputArea');
+        const ipList = document.getElementById('ipList');
+        const parseBtn = document.getElementById('parseBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const totalIPsEl = document.getElementById('totalIPs');
+        const uniqueIPsEl = document.getElementById('uniqueIPs');
+        const logLinesEl = document.getElementById('logLines');
+
+        // Load sample logs
+        sampleBtn.addEventListener('click', () => {
+            logInput.value = sampleLogs;
+            parseLogs();
+        });
+
+        // Clear input
+        clearBtn.addEventListener('click', () => {
+            logInput.value = '';
+            outputArea.textContent = 'Extracted IP addresses will appear here...';
+            ipList.innerHTML = '';
+            updateStats(0, 0, 0);
+        });
+
+        // Parse logs when button is clicked
+        parseBtn.addEventListener('click', parseLogs);
+
+        // Function to parse logs and extract IPs
+        function parseLogs() {
+            const logText = logInput.value.trim();
+            
+            if (!logText) {
+                outputArea.textContent = 'Please enter some log data to parse.';
+                ipList.innerHTML = '';
+                updateStats(0, 0, 0);
+                return;
+            }
+            
+            // Split log text into lines
+            const logLines = logText.split('\n');
+            
+            // Extract IP addresses using regex
+            const ipPattern = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+            const extractedIPs = [];
+            
+            for (const line of logLines) {
+                if (line.trim()) {
+                    const matches = line.match(ipPattern);
+                    if (matches) {
+                        // Validate each IP
+                        for (const ip of matches) {
+                            if (isValidIP(ip)) {
+                                extractedIPs.push(ip);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Display results
+            if (extractedIPs.length === 0) {
+                outputArea.textContent = 'No valid IP addresses found in the log data.';
+                ipList.innerHTML = '';
+            } else {
+                outputArea.textContent = `Found ${extractedIPs.length} IP address(es):\n\n` + 
+                                         extractedIPs.join('\n');
+                
+                // Create IP list with counts
+                displayIPList(extractedIPs);
+            }
+            
+            // Update stats
+            const uniqueIPs = [...new Set(extractedIPs)].length;
+            updateStats(extractedIPs.length, uniqueIPs, logLines.length);
+        }
+
+        // Function to validate IP address
+        function isValidIP(ip) {
+            const parts = ip.split('.');
+            if (parts.length !== 4) return false;
+            
+            for (const part of parts) {
+                if (!/^\d+$/.test(part)) return false;
+                
+                const num = parseInt(part, 10);
+                if (num < 0 || num > 255) return false;
+            }
+            
+            return true;
+        }
+
+        // Function to display IP list with counts
+        function displayIPList(ips) {
+            // Count IP occurrences
+            const ipCounts = {};
+            ips.forEach(ip => {
+                ipCounts[ip] = (ipCounts[ip] || 0) + 1;
+            });
+            
+            // Sort by count (descending)
+            const sortedIPs = Object.keys(ipCounts).sort((a, b) => ipCounts[b] - ipCounts[a]);
+            
+            // Generate HTML for IP list
+            let html = '';
+            sortedIPs.forEach(ip => {
+                const count = ipCounts[ip];
+                html += `
+                    <div class="ip-item">
+                        <span class="ip-address">${ip}</span>
+                        <span class="ip-count">Found ${count} time${count !== 1 ? 's' : ''}</span>
+                    </div>
+                `;
+            });
+            
+            ipList.innerHTML = html;
+        }
+
+        // Function to update statistics
+        function updateStats(total, unique, lines) {
+            totalIPsEl.textContent = total;
+            uniqueIPsEl.textContent = unique;
+            logLinesEl.textContent = lines;
+        }
+
+        // Parse on page load if there's already content
+        window.addEventListener('DOMContentLoaded', () => {
+            if (logInput.value.trim()) {
+                parseLogs();
+            }
+        });
+    </script>
+</body>
+</html>

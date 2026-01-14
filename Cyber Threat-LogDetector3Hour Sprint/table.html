@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flagged IP Addresses</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            padding: 25px 30px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        h1 i {
+            margin-right: 12px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #e8eaf6;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .stats-bar {
+            display: flex;
+            background-color: #f0f4ff;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .stat-item {
+            margin-right: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a237e;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .table-container {
+            padding: 20px 30px 30px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        thead {
+            background-color: #f8f9fa;
+        }
+        
+        th {
+            padding: 16px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #444;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 15px;
+        }
+        
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .ip-address {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #1a237e;
+        }
+        
+        .risk-level {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .risk-high {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .risk-medium {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .risk-low {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .flag-type {
+            padding: 4px 10px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #1565c0;
+            display: inline-block;
+        }
+        
+        .action-btn {
+            padding: 6px 14px;
+            border-radius: 4px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .block-btn {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .block-btn:hover {
+            background-color: #ffcdd2;
+        }
+        
+        .review-btn {
+            background-color: #e8eaf6;
+            color: #283593;
+            margin-left: 8px;
+        }
+        
+        .review-btn:hover {
+            background-color: #c5cae9;
+        }
+        
+        .last-activity {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        footer {
+            padding: 20px 30px;
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+        
+        .search-container {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 250px;
+            margin-right: 10px;
+        }
+        
+        .search-btn {
+            padding: 10px 20px;
+            background-color: #283593;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .search-btn:hover {
+            background-color: #1a237e;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-bar {
+                flex-direction: column;
+            }
+            
+            .stat-item {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .search-container {
+                margin-left: 0;
+                margin-top: 15px;
+                width: 100%;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-flag"></i> Flagged IP Addresses</h1>
+            <p class="subtitle">Monitoring and management of suspicious IP addresses detected in the network</p>
+        </header>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-value" id="total-count">12</span>
+                <span class="stat-label">Total Flagged IPs</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="high-risk-count">5</span>
+                <span class="stat-label">High Risk</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="active-count">9</span>
+                <span class="stat-label">Active Threats</span>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search IP address or location...">
+                <button class="search-btn">Search</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="flagged-ips-table">
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Location</th>
+                        <th>Risk Level</th>
+                        <th>Flag Type</th>
+                        <th>First Flagged</th>
+                        <th>Last Activity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="ip-address">203.0.113.45</span></td>
+                        <td>United States</td>
+                        <td><span class="risk-level risk-high">High</span></td>
+                        <td><span class="flag-type">Brute Force</span></td>
+                        <td>2023-10-15</td>
+                        <td class="last-activity">2 hours ago</td>
+                        <td>
+                            <button class="action-btn block-btn">Block</button>
+                            <button class="action-btn review-btn">Review</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="ip-address">198.51.100.22</span></td>
+                        <td>Russia</td>
+                        <td><span class="risk-level risk-high">High</span></td>
+                        <td><span class="flag-type">Malware</span></td>
+                        <td>2023-10-10</td>
+                        <td class="last-activity">1 day ago</td>
+                        <td>
+                            <button class="action-btn block-btn">Block</button>
+                            <button class="action-btn review-btn">Review</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="ip-address">192.0.2.78</span></td>
+                        <td>China</td>
+                        <td><span class="risk-level risk-medium">Medium</span></td>
+                        <td><span class="flag-type">Port Scanning</span></td>
+                        <td>2023-10-18</td>
+                        <td class="last-activity">5 hours ago</td>
+                        <td>
+                            <button class="action-btn block-btn">Block</button>
+                            <button class="action-btn review-btn">Review</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="ip-address">203.0.113.129</span></td>
+                        <td>Brazil</td>
+                        <td><span class="risk-level risk-low">Low</span></td>
+                        <td><span class="flag-type">Suspicious Activity</span></td>
+                        <td>2023-10-20</td>
+                        <td class="last-activity">30 minutes ago</td>
+                        <td>
+                            <button class="action-btn block-btn">Block</button>
+                            <button class="action-btn review-btn">Review</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="ip-address">198.51.100.205</span></td>
+                        <td>Netherlands</td>
+                        <td><span class="risk-level risk-high">High</span></td>
+                        <td><span class="flag-type">DDoS Attack</span></td>
+                        <td>2023-10-12</td>
+                        <td class="last-activity">Just now</td>
+                        <td>
+                            <button class="action-btn block-btn">Block</button>
+                            <button class="action-btn review-btn">Review</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="ip-address">192.0.2.33</span></td>
+                        <td>Germany</td>
+                        <td><span class="risk-level risk-medium">Medium</span></td>
+                        <td><span class="flag-type">Phishing Attempt</span></td>
+                        <td>2023-10-19</td>
+                        <td class="last-activity">3 days ago</td>
+                        <td>
+                            <button class="action-btn block-btn">Block</button>
+                            <button class="action-btn review-btn">Review</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <footer>
+            <p>Last updated: <span id="current-date-time"></span> | Total records displayed: <span id="record-count">6</span></p>
+            <p>Use the action buttons to block IPs or review individual cases</p>
+        </footer>
+    </div>
+
+    <script>
+        // Update current date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('current-date-time').textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        // Update record count
+        function updateRecordCount() {
+            const table = document.getElementById('flagged-ips-table');
+            const rowCount = table.getElementsByTagName('tbody')[0].rows.length;
+            document.getElementById('record-count').textContent = rowCount;
+        }
+        
+        // Add functionality to action buttons
+        function setupActionButtons() {
+            const blockButtons = document.querySelectorAll('.block-btn');
+            const reviewButtons = document.querySelectorAll('.review-btn');
+            
+            blockButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const ipAddress = this.closest('tr').querySelector('.ip-address').textContent;
+                    if (confirm(`Are you sure you want to block IP address ${ipAddress}?`)) {
+                        this.textContent = 'Blocked';
+                        this.style.backgroundColor = '#c8e6c9';
+                        this.style.color = '#2e7d32';
+                        this.disabled = true;
+                        
+                        // Update stats
+                        const activeCountElement = document.getElementById('active-count');
+                        let activeCount = parseInt(activeCountElement.textContent);
+                        if (activeCount > 0) {
+                            activeCountElement.textContent = activeCount - 1;
+                        }
+                    }
+                });
+            });
+            
+            reviewButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const ipAddress = this.closest('tr').querySelector('.ip-address').textContent;
+                    alert(`Opening detailed review for IP address: ${ipAddress}`);
+                });
+            });
+        }
+        
+        // Search functionality
+        function setupSearch() {
+            const searchInput = document.querySelector('.search-input');
+            const searchButton = document.querySelector('.search-btn');
+            
+            function performSearch() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const tableRows = document.querySelectorAll('#flagged-ips-table tbody tr');
+                
+                let visibleCount = 0;
+                
+                tableRows.forEach(row => {
+                    const ipAddress = row.querySelector('.ip-address').textContent.toLowerCase();
+                    const location = row.cells[1].textContent.toLowerCase();
+                    const flagType = row.querySelector('.flag-type').textContent.toLowerCase();
+                    
+                    if (ipAddress.includes(searchTerm) || 
+                        location.includes(searchTerm) || 
+                        flagType.includes(searchTerm)) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+                
+                document.getElementById('record-count').textContent = visibleCount;
+            }
+            
+            searchButton.addEventListener('click', performSearch);
+            searchInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
+        
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            updateRecordCount();
+            setupActionButtons();
+            setupSearch();
+            
+            // Update time every minute
+            setInterval(updateDateTime, 60000);
+        });
+    </script>
+</body>
+</html>
